@@ -171,6 +171,8 @@ namespace FlexibleUITool
             if (!fit || !(target.parent is RectTransform parent))
                 return;
             Vector2 room = Vector2.Scale(parent.rect.size, fitAnchorMax - fitAnchorMin);
+            // 레이아웃 그룹·Content Size Fitter가 아직 자리를 잡지 않았으면 자식이 밖으로 나가 보여 크기를 크게 잰다
+            LayoutRebuilder.ForceRebuildLayoutImmediate(target);
             Vector2 size = FitSize(target);
             if (room.x <= 0f || room.y <= 0f || size.x <= 0f || size.y <= 0f)
                 return;

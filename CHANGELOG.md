@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- `Shrink to fit the cells`: an object with a layout group or `Content Size Fitter` (a popup frame) is measured after its layout is rebuilt. Before, it could be measured before its children were placed and shrink too much (about 0.7×) on every screen, in Preview, Check, the CLI and at runtime.
+
 ## [1.0.12]
 
 - An object only hidden with `View while editing` no longer counts as having its own layout on the screen.
