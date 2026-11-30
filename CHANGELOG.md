@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A prefab with its own canvas and canvas scaler that is shown inside another canvas in the game is measured in the units of the top canvas it sits under (in the open scene, or as recorded when it was converted). Its own scaler does not work on a nested canvas at runtime, so Preview, Check, the Edit tab and the CLI used wrong units for it before (for example a 1066×600 landscape screen instead of 1920×1080). Its own scaler is still used when nothing else is known.
+
 - `Shrink to fit the cells`: an object with a layout group or `Content Size Fitter` (a popup frame) is measured after its layout is rebuilt. Before, it could be measured before its children were placed and shrink too much (about 0.7×) on every screen, in Preview, Check, the CLI and at runtime.
 
 ## [1.0.12]

@@ -37,14 +37,14 @@ namespace FlexibleUITool.EditorTools
             EditorApplication.playModeStateChanged += state => sceneRules = null;
         }
 
-        // 이 프리팹을 실제 게임에서 그리는 캔버스의 규칙: 자기 캔버스 → 씬에서 놓인 캔버스 → 변환할 때 기록한 값. 모르면 valid = false
+        // 이 프리팹을 실제 게임에서 그리는 캔버스의 규칙: 씬에서 놓인 맨 위 캔버스 → 변환할 때 기록한 값 → 자기 캔버스. 모르면 valid = false
         public static FlexibleCanvasRule FindCanvasRule(GameObject source, FlexibleProfileSettings settings)
         {
             if (source == null)
                 return default;
+            // 자기 캔버스의 스케일러는 그 캔버스가 맨 위일 때만 동작한다. 다른 캔버스 안에 놓이면 맨 위 캔버스의 규칙을 따르므로,
+            // 놓인 곳(열린 씬·기록)을 먼저 보고 없을 때만 자기 스케일러를 쓴다
             var own = source.GetComponent<FlexibleCanvasScaler>();
-            if (own != null)
-                return own.Rule;
 
             string path;
             PrefabStage stage = PrefabStageUtility.GetPrefabStage(source);
@@ -60,13 +60,15 @@ namespace FlexibleUITool.EditorTools
                     return placed.Rule;
                 path = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(source);
             }
-            if (string.IsNullOrEmpty(path))
-                return default;
-
-            sceneRules ??= BuildSceneRules();
-            if (sceneRules.TryGetValue(path, out FlexibleCanvasRule rule))
-                return rule;
-            return settings != null && settings.TryGetCanvasRule(AssetDatabase.AssetPathToGUID(path), out rule) ? rule : default;
+            if (!string.IsNullOrEmpty(path))
+            {
+                sceneRules ??= BuildSceneRules();
+                if (sceneRules.TryGetValue(path, out FlexibleCanvasRule rule))
+                    return rule;
+                if (settings != null && settings.TryGetCanvasRule(AssetDatabase.AssetPathToGUID(path), out rule))
+                    return rule;
+            }
+            return own != null ? own.Rule : default;
         }
 
         // 프리팹이 열린 씬의 어떤 캔버스에 놓였는지 기록한다 (그 씬을 닫아도 미리보기·검수가 같은 단위를 쓰게)
