@@ -83,6 +83,41 @@ namespace FlexibleUITool.EditorTools
             return true;
         }
 
+        // 프리팹 파일을 따로 열어 캔버스의 스케일러를 바꾸고 저장하면, 저장할 때 Unity가 그 캔버스를 맨 위 캔버스로 보고 빈 미리보기 화면에 맞춰
+        // RectTransform을 덮어쓴다(배율 0·앵커 한 점). 다른 캔버스 안에 들어가는 프리팹이면 게임에서 안 보이게 되므로,
+        // 바꾸기 전 값을 기억했다가 저장 뒤 파일을 다시 열어 되돌린다(스케일러를 바꾸지 않는 저장은 값을 건드리지 않는다)
+        public static System.Action<string> KeepRect(RectTransform rt, Transform root)
+        {
+            string relative = AnimationUtility.CalculateTransformPath(rt, root);
+            Vector2 anchorMin = rt.anchorMin, anchorMax = rt.anchorMax, pivot = rt.pivot, position = rt.anchoredPosition, size = rt.sizeDelta;
+            Vector3 scale = rt.localScale, local = rt.localPosition;
+            Quaternion rotation = rt.localRotation;
+            return path =>
+            {
+                GameObject contents = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var target = (string.IsNullOrEmpty(relative) ? contents.transform : contents.transform.Find(relative)) as RectTransform;
+                    if (target == null || (target.localScale == scale && target.anchorMin == anchorMin && target.anchorMax == anchorMax
+                        && target.pivot == pivot && target.sizeDelta == size && target.anchoredPosition == position))
+                        return;
+                    target.anchorMin = anchorMin;
+                    target.anchorMax = anchorMax;
+                    target.pivot = pivot;
+                    target.sizeDelta = size;
+                    target.anchoredPosition = position;
+                    target.localPosition = new Vector3(target.localPosition.x, target.localPosition.y, local.z);
+                    target.localRotation = rotation;
+                    target.localScale = scale;
+                    PrefabUtility.SaveAsPrefabAsset(contents, path);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(contents);
+                }
+            };
+        }
+
         // 최상위 캔버스의 CanvasScaler를 FlexibleCanvasScaler로 바꾼다 (기준 해상도는 그대로). 바꿨으면 true
         public static bool UseFlexibleScaler(Canvas canvas, bool undo = true)
         {
@@ -190,12 +225,19 @@ namespace FlexibleUITool.EditorTools
             {
                 Transform target = string.IsNullOrEmpty(relative) ? contents.transform : contents.transform.Find(relative);
                 Canvas canvas = target != null ? target.GetComponent<Canvas>() : null;
+                System.Action<string> restore = canvas != null ? KeepRect((RectTransform)canvas.transform, contents.transform) : null;
                 if (canvas != null && UseFlexibleScaler(canvas, false))
+                {
                     PrefabUtility.SaveAsPrefabAsset(contents, path);
+                    PrefabUtility.UnloadPrefabContents(contents);
+                    contents = null;
+                    restore(path);
+                }
             }
             finally
             {
-                PrefabUtility.UnloadPrefabContents(contents);
+                if (contents != null)
+                    PrefabUtility.UnloadPrefabContents(contents);
             }
         }
 

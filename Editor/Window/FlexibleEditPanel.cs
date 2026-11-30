@@ -1206,15 +1206,20 @@ namespace FlexibleUITool.EditorTools
                     layout = contents.AddComponent<FlexibleLayout>();
                 layout.Settings = FlexibleSettingsUtility.GetOrCreateDefault();
                 var canvas = contents.GetComponent<Canvas>();
+                System.Action<string> restore = contents.transform is RectTransform rootRect ? FlexibleLayoutInspector.KeepRect(rootRect, contents.transform) : null;
                 if (canvas != null && contents.GetComponent<CanvasScaler>() != null)
                     FlexibleLayoutInspector.UseFlexibleScaler(canvas, false);
                 PrefabUtility.SaveAsPrefabAsset(contents, path);
+                PrefabUtility.UnloadPrefabContents(contents);
+                contents = null;
+                restore?.Invoke(path);
                 FlexibleSettingsUtility.RecordCanvasRule(path);
                 return true;
             }
             finally
             {
-                PrefabUtility.UnloadPrefabContents(contents);
+                if (contents != null)
+                    PrefabUtility.UnloadPrefabContents(contents);
             }
         }
 
