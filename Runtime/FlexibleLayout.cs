@@ -181,6 +181,17 @@ namespace FlexibleUITool
                 FlexibleProfileState state = entry.Find(profileId) ?? baseState;
                 state.ApplyTo(entry, baseState);
             }
+
+            // 부모를 먼저 줄이면 그때 자식은 아직 이전 화면 자리라 크기를 잘못 잰다. 모두 놓은 뒤 자식부터 다시 맞춘다
+            for (int i = entries.Count - 1; i >= 0; i--)
+            {
+                FlexibleLayoutEntry entry = entries[i];
+                if (entry.target == null)
+                    continue;
+                FlexibleProfileState state = entry.Find(profileId) ?? baseStates[i];
+                if (state.fit)
+                    state.ApplyFit(entry.target);
+            }
         }
 
         private void Refit()

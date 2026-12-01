@@ -813,6 +813,15 @@ namespace FlexibleUITool.EditorTools
                     result.localScale = baseScale;
                 session.placements.Add(FlexibleWorkspaceService.FromState(entry.target, state, result));
             }
+
+            // 부모를 먼저 줄이면 그때 자식은 아직 기준 자리라 크기를 잘못 잰다. 모두 놓은 뒤 자식부터 다시 맞춘다
+            for (int i = layout.Entries.Count - 1; i >= 0; i--)
+            {
+                FlexibleLayoutEntry entry = layout.Entries[i];
+                FlexibleProfileState state = entry.target != null ? entry.Find(profileId) : null;
+                if (state != null && state.fit)
+                    state.ApplyFit(entry.target);
+            }
         }
 
         private static void RebuildLinks(FlexibleWorkspace session, RectTransform root)

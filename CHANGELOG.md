@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- `Shrink to fit the cells`: a child stretched over the whole block and made larger than it (the dark backdrop behind a popup) is no longer counted in the size. Before, the popup shrank to fit the backdrop, which covers the screen, instead of the popup itself.
+
+- `Shrink to fit the cells`: blocks inside another fitted block are measured again after every block of the screen is placed, inner blocks first. Before, an outer block could be measured while its inner blocks were still in the previous screen's places (for example a popup split into left and right columns only on landscape), and shrink too much.
+
 - Converting a prefab whose root is a canvas with a `Canvas Scaler` (scene conversion or `Set up this prefab` on an outer prefab) no longer saves its root at scale 0 with point anchors. Unity rewrote the root when the scaler was swapped and saved, so a prefab shown inside another canvas in the game became invisible. The root is now put back to its values from before the conversion.
 
 - A prefab with its own canvas and canvas scaler that is shown inside another canvas in the game is measured in the units of the top canvas it sits under (in the open scene, or as recorded when it was converted). Its own scaler does not work on a nested canvas at runtime, so Preview, Check, the Edit tab and the CLI used wrong units for it before (for example a 1066×600 landscape screen instead of 1920×1080). Its own scaler is still used when nothing else is known.
