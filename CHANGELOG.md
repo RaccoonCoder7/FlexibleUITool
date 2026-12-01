@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.13]
 
 - `Shrink to fit the cells`: a child stretched over the whole block and made larger than it (the dark backdrop behind a popup) is no longer counted in the size. Before, the popup shrank to fit the backdrop, which covers the screen, instead of the popup itself.
 
