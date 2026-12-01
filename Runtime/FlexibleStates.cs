@@ -216,7 +216,11 @@ namespace FlexibleUITool
             if (graphic != null && graphic.GetType().Name.StartsWith("TMP_SubMesh"))
                 return;
             bool clips = rt.GetComponent<Mask>() != null || rt.GetComponent<RectMask2D>() != null;
-            if (clips || (graphic != null && graphic.enabled && graphic.color.a > 0.01f))
+            // 블록 전체에 늘여 붙인 채 블록보다 크게 잡은 자식(팝업 뒤를 어둡게 까는 판 등)은 블록의 배경이라 크기에 넣지 않는다.
+            // 넣으면 팝업이 아니라 화면을 덮는 판에 맞춰 줄어든다
+            bool backdrop = rt.parent == target && rt.anchorMin == Vector2.zero && rt.anchorMax == Vector2.one
+                && rt.sizeDelta.x >= 0f && rt.sizeDelta.y >= 0f && (rt.sizeDelta.x > 0.5f || rt.sizeDelta.y > 0.5f);
+            if (!backdrop && (clips || (graphic != null && graphic.enabled && graphic.color.a > 0.01f)))
             {
                 var corners = new Vector3[4];
                 rt.GetWorldCorners(corners);
