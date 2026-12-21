@@ -4,6 +4,10 @@
 
 Build your screen in portrait as usual. Press **Landscape** or **Square**, move things where they should go on that screen, and save. The same prefab now shows the right layout on phones, foldables and tablets, in either orientation, switched automatically at runtime from the screen's aspect ratio.
 
+![The same prefab shown on a portrait phone, an opened foldable and a landscape phone. Each colored block keeps its name but moves to a different place on each screen.](Documentation~/screens.png)
+
+<sub>A copy of the tutorial sample prefab with square and landscape layouts made by the tool, rendered by its own `render` command. The portrait layout is the prefab itself; the other two are stored in the same prefab.</sub>
+
 [![Unity 6](https://img.shields.io/badge/Unity-6000.0%2B-black?logo=unity)](https://unity.com/)
 [![uGUI](https://img.shields.io/badge/UI-uGUI-blue)](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html)
 [![Version](https://img.shields.io/badge/version-1.0.14-green)](CHANGELOG.md)

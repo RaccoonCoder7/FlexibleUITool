@@ -2,7 +2,7 @@
 
 ## [1.0.14]
 
-- The README now explains what the tool is for, how it works, its features, requirements, installation, a quick start and how to use it from code.
+- The README now explains what the tool is for, how it works, its features, requirements, installation, a quick start and how to use it from code, with a picture of one prefab on portrait, square and landscape screens (`Documentation~/screens.png`, not imported by Unity).
 
 ## [1.0.13]
 
