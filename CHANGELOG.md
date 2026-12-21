@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.14]
+
+- The README now explains what the tool is for, how it works, its features, requirements, installation, a quick start and how to use it from code.
+
 ## [1.0.13]
 
 - `Shrink to fit the cells`: a child stretched over the whole block and made larger than it (the dark backdrop behind a popup) is no longer counted in the size. Before, the popup shrank to fit the backdrop, which covers the screen, instead of the popup itself.
